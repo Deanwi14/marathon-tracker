@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { trainingPlan, PHASE_NAMES, PHASE_COLORS, type PlanDay } from '../data/trainingPlan'
 import { getAllWeeks, getWeekPlanDays, getDayTypeLabel, formatDate, getTodayDate } from '../lib/planUtils'
 
-const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const DAY_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
 export function PlanView() {
   const today = getTodayDate()
@@ -15,15 +15,15 @@ export function PlanView() {
 
   return (
     <div className="px-4 pt-6 pb-4 max-w-lg mx-auto">
-      <h1 className="text-2xl font-bold text-white mb-2">20-Week Plan</h1>
-      <p className="text-white/40 text-sm mb-5">FallApple Marathon · Sep 12, 2026</p>
+      <h1 className="text-lg font-bold tracking-widest mb-1" style={{ color: 'var(--color-text-hi)' }}>20-WEEK PLAN</h1>
+      <p className="label-tel mb-5">FallApple Marathon · Sep 12, 2026 · Goal: 9:09/mi</p>
 
       {/* Phase legend */}
-      <div className="flex flex-wrap gap-2 mb-5">
+      <div className="flex flex-wrap gap-3 mb-5">
         {([1, 2, 3, 4] as const).map(p => (
           <div key={p} className="flex items-center gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full" style={{ background: PHASE_COLORS[p] }} />
-            <span className="text-white/60 text-xs">{PHASE_NAMES[p]}</span>
+            <div className="w-2 h-2 rounded-full" style={{ background: PHASE_COLORS[p] }} />
+            <span className="label-tel">{PHASE_NAMES[p]}</span>
           </div>
         ))}
       </div>
@@ -37,60 +37,58 @@ export function PlanView() {
           const isExpanded = expandedWeek === weekNum
 
           return (
-            <div key={weekNum} className={`rounded-2xl border overflow-hidden ${
-              isCurrentWeek ? 'border-blue-500/50' : 'border-white/10'
-            }`}>
-              <button
-                onClick={() => setExpandedWeek(isExpanded ? null : weekNum)}
-                className="w-full flex items-center gap-3 p-4 text-left"
-              >
-                <div
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
-                  style={{ background: PHASE_COLORS[firstDay?.phase ?? 1] }}
-                />
+            <div key={weekNum}
+                 className="rounded-xl overflow-hidden"
+                 style={{
+                   border: isCurrentWeek
+                     ? '1px solid var(--color-cyan)'
+                     : '1px solid var(--color-border-hi)',
+                   background: 'var(--color-surface)',
+                 }}>
+              <button onClick={() => setExpandedWeek(isExpanded ? null : weekNum)}
+                      className="w-full flex items-center gap-3 p-4 text-left">
+                <div className="w-2 h-2 rounded-full shrink-0" style={{ background: PHASE_COLORS[firstDay?.phase ?? 1] }} />
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-white font-semibold text-sm">Week {weekNum}</span>
+                    <span className="font-semibold text-sm" style={{ color: 'var(--color-text-hi)' }}>
+                      Week {weekNum}
+                    </span>
                     {isCurrentWeek && (
-                      <span className="text-xs px-2 py-0.5 bg-blue-500/20 text-blue-400 rounded-full font-medium">
-                        Current
-                      </span>
-                    )}
-                    {firstDay?.dayType === 'race' && (
-                      <span className="text-xs px-2 py-0.5 bg-yellow-500/20 text-yellow-400 rounded-full font-medium">
-                        Race Week
+                      <span className="label-tel px-2 py-0.5 rounded glow-cyan"
+                            style={{ background: 'rgba(0,212,255,0.15)', color: 'var(--color-cyan)', border: '1px solid rgba(0,212,255,0.4)' }}>
+                        NOW
                       </span>
                     )}
                   </div>
-                  <p className="text-white/40 text-xs mt-0.5">
-                    {firstDay ? formatDate(firstDay.date).replace(/^\w+, /, '') : ''}
-                    {firstDay ? ` · ${PHASE_NAMES[firstDay.phase]}` : ''}
+                  <p className="label-tel mt-0.5">
+                    {firstDay ? formatDate(firstDay.date).replace(/^\w+, /, '') : ''} · {firstDay ? PHASE_NAMES[firstDay.phase] : ''}
                   </p>
                 </div>
-                <span className="text-white/30 text-sm">{isExpanded ? '▲' : '▼'}</span>
+                <span className="text-sm" style={{ color: 'var(--color-text-lo)' }}>{isExpanded ? '▲' : '▼'}</span>
               </button>
 
               {isExpanded && (
-                <div className="border-t border-white/5">
-                  {/* 7-day mini grid */}
+                <div className="border-t" style={{ borderColor: 'var(--color-border)' }}>
+                  {/* 7-day grid */}
                   <div className="grid grid-cols-7 gap-1 p-3">
                     {DAY_LABELS.map((label, idx) => {
                       const day = days.find(d => d.day === idx + 1)
                       const isToday = day?.date === today
+                      const isSelected = selectedDay?.date === day?.date
                       return (
                         <button
                           key={idx}
                           onClick={() => day && setSelectedDay(day === selectedDay ? null : day)}
-                          className={`flex flex-col items-center gap-1 py-2 rounded-xl transition-all ${
-                            isToday ? 'bg-blue-500/20 ring-1 ring-blue-500' :
-                            selectedDay?.date === day?.date ? 'bg-white/15' :
-                            'bg-white/5 active:bg-white/10'
-                          }`}
+                          className="flex flex-col items-center gap-1 py-2 rounded-lg transition-all"
+                          style={{
+                            background: isToday
+                              ? 'rgba(0,212,255,0.15)'
+                              : isSelected ? 'var(--color-surface-2)' : 'transparent',
+                            border: isToday ? '1px solid rgba(0,212,255,0.5)' : '1px solid transparent',
+                          }}
                         >
-                          <span className="text-white/50 text-xs">{label}</span>
-                          <span className={`text-xs font-bold ${getDayTypeIndicatorColor(day?.dayType)}`}>
-                            {getDayTypeEmoji(day?.dayType)}
-                          </span>
+                          <span className="label-tel">{label}</span>
+                          <span className="text-sm">{getDayTypeEmoji(day?.dayType)}</span>
                         </button>
                       )
                     })}
@@ -112,59 +110,50 @@ export function PlanView() {
 
 function DayDetail({ day }: { day: PlanDay }) {
   return (
-    <div className="mx-3 mb-3 rounded-xl bg-white/5 p-3.5 border border-white/10">
-      <div className="flex items-center gap-2 mb-3">
-        <p className="text-white font-semibold text-sm">{formatDate(day.date)}</p>
-        {day.cmjTestDay && <span className="text-xs px-2 py-0.5 bg-yellow-500/20 text-yellow-400 rounded-full">CMJ</span>}
+    <div className="mx-3 mb-3 rounded-xl p-3.5 accent-bar"
+         style={{ background: 'var(--color-surface-2)', border: '1px solid var(--color-border-hi)' }}>
+      <div className="flex items-center gap-2 mb-2">
+        <p className="font-semibold text-sm" style={{ color: 'var(--color-text-hi)' }}>{formatDate(day.date)}</p>
+        {day.cmjTestDay && (
+          <span className="label-tel px-2 py-0.5 rounded" style={{ background: 'rgba(0,255,136,0.15)', color: 'var(--color-mint)' }}>
+            CMJ
+          </span>
+        )}
       </div>
       {day.am && (
-        <div className="mb-2">
-          <span className="text-blue-400 text-xs font-bold">AM · </span>
-          <span className="text-white/80 text-sm">{day.am.label}</span>
+        <div className="mb-1.5">
+          <span className="label-tel" style={{ color: 'var(--color-cyan)' }}>AM · </span>
+          <span className="text-sm" style={{ color: 'var(--color-text-mid)' }}>{day.am.label}</span>
           {day.am.runDetails?.targetDistance && (
-            <span className="text-white/40 text-xs"> · {day.am.runDetails.targetDistance}</span>
+            <span className="stat text-xs ml-1" style={{ color: 'var(--color-text-lo)' }}>
+              {day.am.runDetails.targetDistance}
+            </span>
           )}
         </div>
       )}
       {day.pm && (
         <div>
-          <span className="text-orange-400 text-xs font-bold">PM · </span>
-          <span className="text-white/80 text-sm">{day.pm.label}</span>
+          <span className="label-tel" style={{ color: 'var(--color-warn)' }}>PM · </span>
+          <span className="text-sm" style={{ color: 'var(--color-text-mid)' }}>{day.pm.label}</span>
           {day.pm.runDetails?.targetDistance && (
-            <span className="text-white/40 text-xs"> · {day.pm.runDetails.targetDistance}</span>
+            <span className="stat text-xs ml-1" style={{ color: 'var(--color-text-lo)' }}>
+              {day.pm.runDetails.targetDistance}
+            </span>
           )}
         </div>
       )}
       {!day.am && !day.pm && (
-        <p className="text-white/40 text-sm">Rest Day</p>
+        <p className="label-tel">Rest Day</p>
       )}
-      <p className="text-white/40 text-xs mt-2 capitalize">{getDayTypeLabel(day.dayType)}</p>
+      <p className="label-tel mt-2">{getDayTypeLabel(day.dayType).toUpperCase()}</p>
     </div>
   )
 }
 
 function getDayTypeEmoji(dayType?: string): string {
   const map: Record<string, string> = {
-    long_run: '🏃',
-    hard: '🔥',
-    strength: '💪',
-    easy: '🟢',
-    recovery: '💤',
-    race: '🏅',
-    rest: '·',
+    long_run: '🏃', hard: '🔥', strength: '💪',
+    easy: '🟢', recovery: '💤', race: '🏅', rest: '·',
   }
   return dayType ? (map[dayType] ?? '·') : '·'
-}
-
-function getDayTypeIndicatorColor(dayType?: string): string {
-  const map: Record<string, string> = {
-    long_run: 'text-orange-400',
-    hard: 'text-red-400',
-    strength: 'text-blue-400',
-    easy: 'text-green-400',
-    recovery: 'text-slate-400',
-    race: 'text-yellow-400',
-    rest: 'text-white/20',
-  }
-  return dayType ? (map[dayType] ?? 'text-white/20') : 'text-white/20'
 }

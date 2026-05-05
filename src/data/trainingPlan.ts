@@ -741,14 +741,14 @@ export const trainingPlan: PlanDay[] = [
 export const PLAN_START_DATE = '2026-04-23'
 export const RACE_DATE = '2026-09-12'
 
-export const NUTRITION_TARGETS: Record<DayType, { min: number; max: number; protein: number }> = {
-  long_run:  { min: 2900, max: 3100, protein: 170 },
-  hard:      { min: 2700, max: 2900, protein: 160 },
-  strength:  { min: 2500, max: 2700, protein: 180 },
-  easy:      { min: 2200, max: 2400, protein: 150 },
-  recovery:  { min: 2200, max: 2400, protein: 150 },
-  race:      { min: 2900, max: 3100, protein: 170 },
-  rest:      { min: 2000, max: 2200, protein: 140 },
+export const NUTRITION_TARGETS: Record<DayType, { min: number; max: number; proteinMin: number; proteinMax: number }> = {
+  long_run:  { min: 2900, max: 3100, proteinMin: 220, proteinMax: 230 },
+  hard:      { min: 2700, max: 2900, proteinMin: 220, proteinMax: 230 },
+  strength:  { min: 2500, max: 2700, proteinMin: 220, proteinMax: 230 },
+  easy:      { min: 2200, max: 2400, proteinMin: 220, proteinMax: 230 },
+  recovery:  { min: 2200, max: 2400, proteinMin: 220, proteinMax: 230 },
+  race:      { min: 2900, max: 3100, proteinMin: 220, proteinMax: 230 },
+  rest:      { min: 2000, max: 2200, proteinMin: 220, proteinMax: 230 },
 }
 
 export const PHASE_NAMES: Record<Phase, string> = {
@@ -759,8 +759,8 @@ export const PHASE_NAMES: Record<Phase, string> = {
 }
 
 export const PHASE_COLORS: Record<Phase, string> = {
-  1: '#3b82f6',
-  2: '#8b5cf6',
+  1: '#00d4ff',
+  2: '#a78bfa',
   3: '#f59e0b',
-  4: '#10b981',
+  4: '#00ff88',
 }

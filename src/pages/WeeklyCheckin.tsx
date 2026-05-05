@@ -19,9 +19,7 @@ export function WeeklyCheckin() {
 
   useEffect(() => {
     if (!weekDay) return
-    getCheckinByWeek(weekDay.week).then(log => {
-      if (log) setAlreadyLogged(true)
-    })
+    getCheckinByWeek(weekDay.week).then(log => { if (log) setAlreadyLogged(true) })
   }, [weekDay])
 
   async function handleSave() {
@@ -40,21 +38,22 @@ export function WeeklyCheckin() {
 
   if (saved) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] px-4">
-        <div className="text-5xl mb-4">📊</div>
-        <p className="text-white font-bold text-xl">Check-In Saved!</p>
-        {cmj && <p className="text-white/50 text-sm mt-1">CMJ: {cmj}" recorded</p>}
+      <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 gap-3">
+        <p className="stat text-5xl" style={{ color: 'var(--color-mint)' }}>✓</p>
+        <p className="font-bold text-xl tracking-wide" style={{ color: 'var(--color-text-hi)' }}>CHECK-IN SAVED</p>
+        {cmj && <p className="label-tel">CMJ: {cmj}"</p>}
       </div>
     )
   }
 
   if (alreadyLogged) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center">
-        <div className="text-5xl mb-4">📋</div>
-        <p className="text-white font-bold text-xl">Already checked in this week</p>
-        <button onClick={() => navigate('/')} className="mt-6 px-6 py-3 bg-white/10 rounded-2xl text-white">
-          Back to Today
+      <div className="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center gap-4">
+        <p className="font-bold text-xl" style={{ color: 'var(--color-text-hi)' }}>Already checked in this week</p>
+        <button onClick={() => navigate('/')}
+                className="px-6 py-3 rounded-xl text-sm font-bold tracking-wide"
+                style={{ background: 'var(--color-surface-2)', color: 'var(--color-text-mid)', border: '1px solid var(--color-border-hi)' }}>
+          BACK
         </button>
       </div>
     )
@@ -63,23 +62,24 @@ export function WeeklyCheckin() {
   return (
     <div className="px-4 pt-6 pb-6 max-w-lg mx-auto">
       <div className="flex items-center gap-3 mb-6">
-        <button onClick={() => navigate(-1)} className="text-white/50 text-2xl leading-none">‹</button>
+        <button onClick={() => navigate(-1)} className="text-2xl leading-none" style={{ color: 'var(--color-text-lo)' }}>‹</button>
         <div>
-          <h1 className="text-xl font-bold text-white">Weekly Check-In</h1>
-          {weekDay && <p className="text-white/50 text-xs">Week {weekDay.week} of 20</p>}
+          <h1 className="text-lg font-bold tracking-widest" style={{ color: 'var(--color-text-hi)' }}>WEEKLY CHECK-IN</h1>
+          {weekDay && <p className="label-tel mt-0.5">Week {weekDay.week} of 20</p>}
         </div>
       </div>
 
       {isCmjDay && (
-        <div className="rounded-2xl bg-yellow-500/10 border border-yellow-500/30 p-4 mb-5">
-          <p className="text-yellow-400 font-bold text-sm">⚡ CMJ Test Day</p>
-          <p className="text-white/60 text-xs mt-1">
+        <div className="rounded-xl p-4 mb-5 glow-mint"
+             style={{ background: 'rgba(0,255,136,0.07)', border: '1px solid rgba(0,255,136,0.3)' }}>
+          <p className="font-bold text-sm" style={{ color: 'var(--color-mint)' }}>⚡ CMJ TEST DAY</p>
+          <p className="text-xs mt-1" style={{ color: 'var(--color-text-mid)' }}>
             Perform 3 max countermovement jumps. Record your best height below.
           </p>
         </div>
       )}
 
-      <div className="space-y-3 mb-5">
+      <div className="space-y-2.5 mb-5">
         <CheckinField label="Body Weight" value={weight} onChange={setWeight} unit="lbs" placeholder="e.g. 185" />
         <CheckinField label="Waist" value={waist} onChange={setWaist} unit="in" placeholder="e.g. 34.5" />
         {isCmjDay && (
@@ -88,51 +88,41 @@ export function WeeklyCheckin() {
       </div>
 
       <div className="mb-6">
-        <p className="text-white/50 text-xs font-semibold uppercase tracking-wide mb-2">Weekly Notes</p>
-        <textarea
-          value={notes}
-          onChange={e => setNotes(e.target.value)}
-          placeholder="How was this week overall? Energy, soreness, sleep, stress, anything notable..."
+        <p className="label-tel mb-2">Weekly Notes</p>
+        <textarea value={notes} onChange={e => setNotes(e.target.value)}
+          placeholder="How was this week? Energy, soreness, sleep, stress..."
           rows={5}
-          className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-white text-sm placeholder-white/30 outline-none focus:ring-1 focus:ring-blue-500 resize-none"
-        />
+          className="w-full rounded-xl px-4 py-3 text-sm resize-none outline-none"
+          style={{ background: 'var(--color-surface-2)', color: 'var(--color-text-hi)', border: '1px solid var(--color-border-hi)' }} />
       </div>
 
-      <button
-        onClick={handleSave}
-        disabled={!weight}
-        className="w-full py-4 bg-purple-600 text-white font-bold rounded-2xl text-base active:scale-95 transition-transform disabled:opacity-40"
-      >
-        Save Check-In
+      <button onClick={handleSave} disabled={!weight}
+              className="w-full py-4 rounded-xl text-sm font-bold tracking-wide active:scale-95 transition-all"
+              style={{ background: '#6366f1', color: '#f0f0ff', opacity: !weight ? 0.4 : 1 }}>
+        SAVE CHECK-IN
       </button>
     </div>
   )
 }
 
 function CheckinField({ label, value, onChange, unit, placeholder, highlight }: {
-  label: string
-  value: string
-  onChange: (v: string) => void
-  unit: string
-  placeholder: string
-  highlight?: boolean
+  label: string; value: string; onChange: (v: string) => void
+  unit: string; placeholder: string; highlight?: boolean
 }) {
   return (
-    <div className={`flex items-center gap-3 rounded-xl border px-4 py-3.5 ${
-      highlight ? 'bg-yellow-500/10 border-yellow-500/30' : 'bg-white/5 border-white/10'
-    }`}>
-      <label className={`text-sm w-28 shrink-0 ${highlight ? 'text-yellow-400 font-semibold' : 'text-white/60'}`}>
+    <div className="flex items-center gap-3 rounded-xl px-4 py-3.5"
+         style={{
+           background: highlight ? 'rgba(0,255,136,0.07)' : 'var(--color-surface-2)',
+           border: `1px solid ${highlight ? 'rgba(0,255,136,0.35)' : 'var(--color-border)'}`,
+         }}>
+      <label className="label-tel w-28 shrink-0" style={{ color: highlight ? 'var(--color-mint)' : undefined }}>
         {label}
       </label>
-      <input
-        type="number"
-        inputMode="decimal"
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        placeholder={placeholder}
-        className="flex-1 bg-transparent text-white text-sm text-right outline-none placeholder-white/20"
-      />
-      <span className="text-white/40 text-sm w-6 text-right">{unit}</span>
+      <input type="number" inputMode="decimal" value={value} onChange={e => onChange(e.target.value)}
+             placeholder={placeholder}
+             className="flex-1 bg-transparent text-sm text-right outline-none"
+             style={{ color: 'var(--color-text-hi)' }} />
+      <span className="label-tel w-6 text-right">{unit}</span>
     </div>
   )
 }

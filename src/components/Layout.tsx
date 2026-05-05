@@ -7,7 +7,7 @@ interface Props {
 
 export function Layout({ children }: Props) {
   return (
-    <div className="flex flex-col min-h-dvh bg-[#0f0f23]">
+    <div className="flex flex-col min-h-dvh" style={{ background: 'var(--color-base)' }}>
       <main className="flex-1 overflow-y-auto pb-20">
         {children}
       </main>

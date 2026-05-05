@@ -15,6 +15,7 @@ export interface WorkoutLog {
   weekNum: number
   dayNum: number
   sessionLabel: string
+  sessionType?: 'am' | 'pm'
   exercises: ExerciseEntry[]
   rpe: number
   energyLevel: number
@@ -73,6 +74,26 @@ function getDB(): Promise<MarathonDB> {
 export async function saveWorkoutLog(log: Omit<WorkoutLog, 'id'>): Promise<number> {
   const db = await getDB()
   return db.add('workout_logs', log as WorkoutLog)
+}
+
+export async function updateWorkoutLog(id: number, updates: Partial<Omit<WorkoutLog, 'id'>>): Promise<void> {
+  const db = await getDB()
+  const existing = await db.get('workout_logs', id)
+  if (!existing) return
+  await db.put('workout_logs', { ...existing, ...updates })
+}
+
+export async function getWorkoutLogsByDate(date: string): Promise<WorkoutLog[]> {
+  const db = await getDB()
+  return db.getAllFromIndex('workout_logs', 'by_date', date)
+}
+
+export async function getWorkoutLogByDateAndSession(
+  date: string,
+  sessionType: 'am' | 'pm'
+): Promise<WorkoutLog | undefined> {
+  const logs = await getWorkoutLogsByDate(date)
+  return logs.find(l => l.sessionType === sessionType)
 }
 
 export async function getWorkoutLogByDate(date: string): Promise<WorkoutLog | undefined> {

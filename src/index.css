@@ -1,5 +1,36 @@
 @import "tailwindcss";
 
+/* ─── CARBON Theme Tokens ───────────────────────────────────────────────────── */
+@theme {
+  /* Base surfaces */
+  --color-base:       #050a14;
+  --color-surface:    #0a1628;
+  --color-surface-2:  #0f2040;
+  --color-border:     #0d2540;
+  --color-border-hi:  #1a3a5c;
+
+  /* Accents */
+  --color-cyan:       #00d4ff;
+  --color-cyan-dim:   #0099cc;
+  --color-mint:       #00ff88;
+  --color-mint-dim:   #00cc6a;
+
+  /* Text */
+  --color-text-hi:    #e2f4ff;
+  --color-text-mid:   #7ab3d4;
+  --color-text-lo:    #3a6080;
+
+  /* Status */
+  --color-success:    #00ff88;
+  --color-warn:       #f59e0b;
+  --color-danger:     #ff4444;
+
+  /* Font families */
+  --font-mono: 'SF Mono', 'Fira Code', ui-monospace, Consolas, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+}
+
+/* ─── Global reset ───────────────────────────────────────────────────────────── */
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -7,9 +38,9 @@
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
-  background: #0f0f23;
-  color: #e8e8f0;
+  font-family: var(--font-sans);
+  background: var(--color-base);
+  color: var(--color-text-hi);
   -webkit-font-smoothing: antialiased;
   overscroll-behavior: none;
 }
@@ -20,11 +51,66 @@ body {
   flex-direction: column;
 }
 
+/* iOS zoom prevention */
 input, textarea, select {
   font-family: inherit;
-  font-size: 16px; /* prevents iOS zoom on focus */
+  font-size: 16px;
 }
 
-::-webkit-scrollbar {
-  display: none;
+::-webkit-scrollbar { display: none; }
+
+/* ─── Utility classes for the CARBON aesthetic ───────────────────────────────── */
+
+/* Mono numerals / stat readouts */
+.stat {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+/* Telemetry label — all-caps, wide tracking */
+.label-tel {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-lo);
+}
+
+/* Angled accent bar — left border with a diagonal top-clip feel */
+.accent-bar {
+  border-left: 2px solid var(--color-cyan);
+  padding-left: 0.75rem;
+}
+
+/* Charged progress fill animation */
+@keyframes charge {
+  from { width: 0% }
+}
+
+.progress-fill {
+  animation: charge 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Glow effect on active accents */
+.glow-cyan {
+  box-shadow: 0 0 12px rgba(0, 212, 255, 0.35);
+}
+
+.glow-mint {
+  box-shadow: 0 0 12px rgba(0, 255, 136, 0.35);
+}
+
+/* HUD card — dark surface with cyan border */
+.hud-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+}
+
+.hud-card-hi {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-hi);
+  border-radius: 1rem;
 }

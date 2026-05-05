@@ -18,19 +18,18 @@ export function History() {
 
   return (
     <div className="px-4 pt-6 pb-4 max-w-lg mx-auto">
-      <h1 className="text-2xl font-bold text-white mb-5">History</h1>
+      <h1 className="text-lg font-bold tracking-widest mb-5" style={{ color: 'var(--color-text-hi)' }}>HISTORY</h1>
 
-      {/* Tab selector */}
-      <div className="flex gap-1 bg-white/5 rounded-xl p-1 mb-5">
+      {/* Tab bar */}
+      <div className="flex gap-1 rounded-xl p-1 mb-5" style={{ background: 'var(--color-surface-2)' }}>
         {(['workouts', 'nutrition', 'checkins'] as Tab[]).map(t => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`flex-1 py-2 rounded-lg text-xs font-semibold capitalize transition-all ${
-              tab === t ? 'bg-white/20 text-white' : 'text-white/40'
-            }`}
-          >
-            {t}
+          <button key={t} onClick={() => setTab(t)}
+                  className="flex-1 py-2 rounded-lg text-xs font-bold tracking-widest capitalize transition-all"
+                  style={tab === t
+                    ? { background: 'var(--color-surface)', color: 'var(--color-cyan)', border: '1px solid var(--color-border-hi)' }
+                    : { color: 'var(--color-text-lo)' }
+                  }>
+            {t.toUpperCase()}
           </button>
         ))}
       </div>
@@ -41,14 +40,12 @@ export function History() {
           {workouts.map(log => <WorkoutCard key={log.id} log={log} />)}
         </div>
       )}
-
       {tab === 'nutrition' && (
         <div className="space-y-3">
           {nutrition.length === 0 && <EmptyState message="No nutrition logged yet." />}
           {nutrition.map(log => <NutritionCard key={log.id} log={log} />)}
         </div>
       )}
-
       {tab === 'checkins' && (
         <div className="space-y-3">
           {checkins.length === 0 && <EmptyState message="No check-ins yet." />}
@@ -61,8 +58,8 @@ export function History() {
 
 function EmptyState({ message }: { message: string }) {
   return (
-    <div className="rounded-2xl bg-white/5 border border-white/10 p-8 text-center">
-      <p className="text-white/40 text-sm">{message}</p>
+    <div className="hud-card p-8 text-center">
+      <p className="label-tel">{message}</p>
     </div>
   )
 }
@@ -71,52 +68,62 @@ function WorkoutCard({ log }: { log: WorkoutLog }) {
   const [expanded, setExpanded] = useState(false)
   const completed = log.exercises.filter(e => e.completed).length
   const total = log.exercises.length
+  const sessionColor = log.sessionType === 'pm' ? 'var(--color-warn)' : 'var(--color-cyan)'
 
   return (
-    <div className="rounded-2xl bg-white/5 border border-white/10 overflow-hidden">
+    <div className="hud-card overflow-hidden">
       <button onClick={() => setExpanded(!expanded)} className="w-full p-4 text-left">
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">
-            <p className="text-white font-semibold text-sm truncate">{log.sessionLabel}</p>
-            <p className="text-white/50 text-xs mt-0.5">{formatDate(log.date)}</p>
+            <div className="flex items-center gap-2 mb-0.5">
+              {log.sessionType && (
+                <span className="label-tel px-1.5 py-0.5 rounded" style={{ background: `${sessionColor}20`, color: sessionColor }}>
+                  {log.sessionType.toUpperCase()}
+                </span>
+              )}
+              <p className="font-semibold text-sm truncate" style={{ color: 'var(--color-text-hi)' }}>{log.sessionLabel}</p>
+            </div>
+            <p className="label-tel">{formatDate(log.date)}</p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <span className="text-white/50 text-xs">RPE {log.rpe}</span>
-            {'⚡'.repeat(log.energyLevel)}
-            <span className="text-white/30 text-sm">{expanded ? '▲' : '▼'}</span>
+            <span className="stat text-xs" style={{ color: 'var(--color-text-mid)' }}>RPE {log.rpe}</span>
+            <span>{'⚡'.repeat(log.energyLevel)}</span>
+            <span className="text-sm" style={{ color: 'var(--color-text-lo)' }}>{expanded ? '▲' : '▼'}</span>
           </div>
         </div>
         {total > 0 && (
-          <div className="mt-2 flex items-center gap-2">
-            <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
-              <div className="h-full bg-green-500 rounded-full" style={{ width: `${(completed / total) * 100}%` }} />
+          <div className="mt-2.5 flex items-center gap-2">
+            <div className="flex-1 h-1 rounded-full overflow-hidden" style={{ background: 'var(--color-surface-2)' }}>
+              <div className="h-full rounded-full" style={{ width: `${(completed / total) * 100}%`, background: 'var(--color-mint)' }} />
             </div>
-            <span className="text-white/40 text-xs">{completed}/{total}</span>
+            <span className="label-tel">{completed}/{total}</span>
           </div>
         )}
       </button>
 
       {expanded && (
-        <div className="px-4 pb-4 border-t border-white/5 space-y-3">
+        <div className="px-4 pb-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
           {log.exercises.length > 0 && (
             <div className="mt-3">
-              <p className="text-white/40 text-xs font-semibold uppercase tracking-wide mb-2">Exercises</p>
+              <p className="label-tel mb-2">Exercises</p>
               <div className="space-y-1.5">
                 {log.exercises.map((ex, i) => (
-                  <div key={i} className={`flex items-center gap-2 text-sm ${ex.completed ? 'text-white' : 'text-white/30'}`}>
-                    <span>{ex.completed ? '✓' : '○'}</span>
+                  <div key={i} className="flex items-center gap-2 text-sm"
+                       style={{ color: ex.completed ? 'var(--color-text-hi)' : 'var(--color-text-lo)' }}>
+                    <span style={{ color: ex.completed ? 'var(--color-mint)' : undefined }}>{ex.completed ? '✓' : '○'}</span>
                     <span className="flex-1">{ex.name}</span>
-                    {ex.actualReps && <span className="text-white/50 text-xs">{ex.actualReps}</span>}
-                    {ex.actualWeight && <span className="text-white/50 text-xs">{ex.actualWeight}</span>}
+                    {ex.actualReps && <span className="stat text-xs" style={{ color: 'var(--color-text-mid)' }}>{ex.actualReps}</span>}
+                    {ex.actualWeight && <span className="stat text-xs" style={{ color: 'var(--color-text-mid)' }}>{ex.actualWeight}</span>}
                   </div>
                 ))}
               </div>
             </div>
           )}
           {log.journal && (
-            <div className="mt-3">
-              <p className="text-white/40 text-xs font-semibold uppercase tracking-wide mb-2">Journal</p>
-              <p className="text-white/80 text-sm leading-relaxed bg-white/5 rounded-xl p-3 italic">
+            <div className="mt-4">
+              <p className="label-tel mb-2">Journal</p>
+              <p className="text-sm leading-relaxed rounded-xl p-3 italic"
+                 style={{ background: 'var(--color-surface-2)', color: 'var(--color-text-mid)', borderLeft: '2px solid var(--color-cyan)' }}>
                 "{log.journal}"
               </p>
             </div>
@@ -129,35 +136,34 @@ function WorkoutCard({ log }: { log: WorkoutLog }) {
 
 function NutritionCard({ log }: { log: NutritionLog }) {
   const [expanded, setExpanded] = useState(false)
-
   return (
-    <div className="rounded-2xl bg-white/5 border border-white/10 overflow-hidden">
+    <div className="hud-card overflow-hidden">
       <button onClick={() => setExpanded(!expanded)} className="w-full p-4 text-left">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-white font-semibold text-sm">{formatDate(log.date)}</p>
-            <p className="text-white/50 text-xs mt-0.5">{log.calories} cal · {log.protein}g protein</p>
+            <p className="font-semibold text-sm" style={{ color: 'var(--color-text-hi)' }}>{formatDate(log.date)}</p>
+            <p className="stat text-xs mt-0.5" style={{ color: 'var(--color-text-mid)' }}>
+              {log.calories} kcal · <span style={{ color: 'var(--color-cyan)' }}>{log.protein}g protein</span>
+            </p>
           </div>
-          <span className="text-white/30 text-sm">{expanded ? '▲' : '▼'}</span>
+          <span className="text-sm" style={{ color: 'var(--color-text-lo)' }}>{expanded ? '▲' : '▼'}</span>
         </div>
       </button>
-
       {expanded && (
-        <div className="px-4 pb-4 border-t border-white/5">
-          <div className="mt-3 grid grid-cols-4 gap-3 text-center">
-            <MacroStat label="Calories" value={log.calories} unit="kcal" />
-            <MacroStat label="Protein" value={log.protein} unit="g" />
-            <MacroStat label="Carbs" value={log.carbs} unit="g" />
-            <MacroStat label="Fat" value={log.fat} unit="g" />
+        <div className="px-4 pb-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
+          <div className="mt-3 grid grid-cols-4 gap-2 text-center">
+            <MacroStat label="CAL" value={log.calories} unit="kcal" color="var(--color-text-hi)" />
+            <MacroStat label="PRO" value={log.protein} unit="g" color="var(--color-cyan)" />
+            <MacroStat label="CARB" value={log.carbs} unit="g" color="var(--color-warn)" />
+            <MacroStat label="FAT" value={log.fat} unit="g" color="#a78bfa" />
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <div className="text-center bg-white/5 rounded-xl p-2">
-              <p className="text-white font-semibold">{log.water}</p>
-              <p className="text-white/40 text-xs">oz water</p>
-            </div>
-          </div>
+          {log.water > 0 && (
+            <p className="stat text-xs mt-3 text-center" style={{ color: 'var(--color-text-mid)' }}>{log.water} oz water</p>
+          )}
           {log.notes && (
-            <p className="text-white/60 text-sm mt-3 bg-white/5 rounded-xl p-3">{log.notes}</p>
+            <p className="text-sm mt-3 rounded-xl p-3" style={{ background: 'var(--color-surface-2)', color: 'var(--color-text-mid)' }}>
+              {log.notes}
+            </p>
           )}
         </div>
       )}
@@ -165,56 +171,61 @@ function NutritionCard({ log }: { log: NutritionLog }) {
   )
 }
 
-function MacroStat({ label, value, unit }: { label: string; value: number; unit: string }) {
+function MacroStat({ label, value, unit, color }: { label: string; value: number; unit: string; color: string }) {
   return (
-    <div className="bg-white/5 rounded-xl p-2">
-      <p className="text-white font-semibold text-sm">{value}</p>
-      <p className="text-white/40 text-xs">{unit}</p>
-      <p className="text-white/30 text-xs">{label}</p>
+    <div className="rounded-lg p-2" style={{ background: 'var(--color-surface-2)' }}>
+      <p className="stat font-bold text-sm" style={{ color }}>{value}</p>
+      <p className="label-tel">{unit}</p>
+      <p className="label-tel">{label}</p>
     </div>
   )
 }
 
 function CheckinCard({ checkin }: { checkin: WeeklyCheckin }) {
   const [expanded, setExpanded] = useState(false)
-
   return (
-    <div className="rounded-2xl bg-white/5 border border-white/10 overflow-hidden">
+    <div className="hud-card overflow-hidden">
       <button onClick={() => setExpanded(!expanded)} className="w-full p-4 text-left">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-white font-semibold text-sm">Week {checkin.weekNum}</p>
-            <p className="text-white/50 text-xs mt-0.5">{formatDate(checkin.date)} · {checkin.weight} lbs</p>
+            <p className="font-semibold text-sm" style={{ color: 'var(--color-text-hi)' }}>Week {checkin.weekNum}</p>
+            <p className="stat text-xs mt-0.5" style={{ color: 'var(--color-text-mid)' }}>
+              {formatDate(checkin.date)} · {checkin.weight} lbs
+            </p>
           </div>
           <div className="flex items-center gap-2">
             {checkin.cmjHeight && (
-              <span className="text-yellow-400 text-xs font-bold">CMJ {checkin.cmjHeight}"</span>
+              <span className="stat text-xs font-bold glow-mint" style={{ color: 'var(--color-mint)' }}>
+                CMJ {checkin.cmjHeight}"
+              </span>
             )}
-            <span className="text-white/30 text-sm">{expanded ? '▲' : '▼'}</span>
+            <span className="text-sm" style={{ color: 'var(--color-text-lo)' }}>{expanded ? '▲' : '▼'}</span>
           </div>
         </div>
       </button>
-
       {expanded && (
-        <div className="px-4 pb-4 border-t border-white/5">
-          <div className="mt-3 grid grid-cols-3 gap-3 text-center">
-            <div className="bg-white/5 rounded-xl p-2">
-              <p className="text-white font-semibold">{checkin.weight}</p>
-              <p className="text-white/40 text-xs">lbs</p>
+        <div className="px-4 pb-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
+          <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-lg p-2" style={{ background: 'var(--color-surface-2)' }}>
+              <p className="stat font-bold" style={{ color: 'var(--color-text-hi)' }}>{checkin.weight}</p>
+              <p className="label-tel">lbs</p>
             </div>
-            <div className="bg-white/5 rounded-xl p-2">
-              <p className="text-white font-semibold">{checkin.waist}"</p>
-              <p className="text-white/40 text-xs">waist</p>
+            <div className="rounded-lg p-2" style={{ background: 'var(--color-surface-2)' }}>
+              <p className="stat font-bold" style={{ color: 'var(--color-text-hi)' }}>{checkin.waist}"</p>
+              <p className="label-tel">waist</p>
             </div>
             {checkin.cmjHeight ? (
-              <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-2">
-                <p className="text-yellow-400 font-semibold">{checkin.cmjHeight}"</p>
-                <p className="text-white/40 text-xs">CMJ</p>
+              <div className="rounded-lg p-2 glow-mint"
+                   style={{ background: 'rgba(0,255,136,0.07)', border: '1px solid rgba(0,255,136,0.25)' }}>
+                <p className="stat font-bold" style={{ color: 'var(--color-mint)' }}>{checkin.cmjHeight}"</p>
+                <p className="label-tel" style={{ color: 'var(--color-mint)' }}>CMJ</p>
               </div>
             ) : <div />}
           </div>
           {checkin.notes && (
-            <p className="text-white/60 text-sm mt-3 bg-white/5 rounded-xl p-3">{checkin.notes}</p>
+            <p className="text-sm mt-3 rounded-xl p-3" style={{ background: 'var(--color-surface-2)', color: 'var(--color-text-mid)' }}>
+              {checkin.notes}
+            </p>
           )}
         </div>
       )}
