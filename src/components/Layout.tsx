@@ -1,0 +1,17 @@
+import { type ReactNode } from 'react'
+import { BottomNav } from './BottomNav'
+
+interface Props {
+  children: ReactNode
+}
+
+export function Layout({ children }: Props) {
+  return (
+    <div className="flex flex-col min-h-dvh bg-[#0f0f23]">
+      <main className="flex-1 overflow-y-auto pb-20">
+        {children}
+      </main>
+      <BottomNav />
+    </div>
+  )
+}
